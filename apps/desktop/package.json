@@ -1,7 +1,7 @@
 {
   "name": "@tufa/desktop",
   "productName": "TUFA Business",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "TUFA Business AI si program desktop: të dhënat në këtë kompjuter, pa server.",
   "author": "TUFA Consult",
