@@ -1,9 +1,9 @@
 {
   "name": "@tufa/desktop",
   "productName": "TUFA Business",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
-  "description": "TUFA Business AI si program desktop: t\u00eb dh\u00ebnat n\u00eb k\u00ebt\u00eb kompjuter, pa server.",
+  "description": "TUFA Business AI si program desktop: të dhënat në këtë kompjuter, pa server.",
   "author": "TUFA Consult",
   "main": "dist/main.js",
   "scripts": {
@@ -16,7 +16,8 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.2",
-    "@supabase/supabase-js": "^2.118.0"
+    "@supabase/supabase-js": "^2.118.0",
+    "fflate": "0.8.3"
   },
   "devDependencies": {
     "@types/node": "^20",

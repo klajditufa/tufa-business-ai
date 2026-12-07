@@ -1,6 +1,7 @@
 // Ndërton aplikacionin web (apps/web) si server Next i pavarur për programin desktop dhe e kopjon te build/web.
 import { execSync } from "node:child_process";
-import { cpSync, rmSync, existsSync, mkdirSync, readdirSync } from "node:fs";
+import { cpSync, rmSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { zipSync } from "fflate";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -29,6 +30,23 @@ cpSync(join(web, ".next", "static"), join(out, "web", "apps", "web", ".next", "s
 for (const dir of [join(out, "web", "node_modules", ".pnpm"), join(out, "web", "node_modules")]) {
   if (!existsSync(dir)) continue;
   for (const name of readdirSync(dir)) if (/^(@img|sharp)/.test(name)) rmSync(join(dir, name), { recursive: true, force: true });
+}
+// electron-builder nuk kopjon dosjet node_modules te extraResources: ato shkojnë si një zip
+// që programi e hap në kopjen e vet të aplikacionit (src/electron/main.ts, preparedWebDir).
+{
+  const nm = join(out, "web", "node_modules");
+  const files = {};
+  const walk = (dir, rel) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) walk(p, r);
+      else if (e.isFile()) files[r] = [readFileSync(p), { level: 6, mode: statSync(p).mode & 0o777 }];
+    }
+  };
+  walk(nm, "");
+  writeFileSync(join(out, "web", "node_modules.zip"), zipSync(files));
+  rmSync(nm, { recursive: true, force: true });
 }
 if (existsSync(join(web, "public"))) cpSync(join(web, "public"), join(out, "web", "apps", "web", "public"), { recursive: true });
 

@@ -6,8 +6,9 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, shell, utilityProcess, type UtilityProcess } from "electron";
 import { createServer } from "node:net";
 import { connect } from "node:net";
-import { existsSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { unzipSync } from "fflate";
+import { dirname, join } from "node:path";
 import { startServer } from "../server";
 import { LOCAL_ALIAS } from "../auth";
 import { FilingBridge, isPortalUrl } from "./filing";
@@ -60,9 +61,41 @@ function waitForPort(port: number, timeout = 60000): Promise<void> {
   });
 }
 
+/**
+ * Aplikacioni Next ekzekutohet nga një kopje në dosjen e programit (një herë për çdo version):
+ * paketa e instaluar mund të jetë vetëm për lexim (p.sh. kur macOS e hap nga një vend i përkohshëm).
+ */
+function preparedWebDir(): string {
+  const target = join(app.getPath("userData"), "web", app.getVersion());
+  const marker = join(target, ".gati");
+  if (!existsSync(marker)) {
+    log(`po kopjoj aplikacionin te ${target}`);
+    rmSync(target, { recursive: true, force: true });
+    cpSync(webDir, target, { recursive: true });
+    const zip = join(target, "node_modules.zip");
+    if (existsSync(zip)) {
+      const files = unzipSync(readFileSync(zip));
+      for (const [name, data] of Object.entries(files)) {
+        if (name.endsWith("/")) continue;
+        const file = join(target, "node_modules", ...name.split("/"));
+        if (!file.startsWith(join(target, "node_modules"))) continue;
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, data);
+      }
+      rmSync(zip, { force: true });
+    }
+    writeFileSync(marker, new Date().toISOString());
+    // versionet e vjetra
+    for (const old of readdirSync(dirname(target))) if (old !== app.getVersion()) rmSync(join(dirname(target), old), { recursive: true, force: true });
+  }
+  return target;
+}
+
 async function startNext(localPassword: string) {
   nextPort = await freePort();
-  next = utilityProcess.fork(join(webDir, "apps", "web", "server.js"), [], {
+  const dir = preparedWebDir();
+  next = utilityProcess.fork(join(dir, "apps", "web", "server.js"), [], {
+    cwd: join(dir, "apps", "web"),
     serviceName: "TUFA web",
     stdio: "pipe",
     env: {
@@ -77,20 +110,38 @@ async function startNext(localPassword: string) {
   });
   next.stdout?.on("data", (d) => log(`[web] ${d}`));
   next.stderr?.on("data", (d) => log(`[web] ${d}`));
-  next.on("exit", (code) => {
-    nextReady = false;
-    if (!quitting) log(`[web] doli me kod ${code}`);
+  const exited = new Promise<never>((_, reject) => {
+    next!.on("exit", (code) => {
+      nextReady = false;
+      if (!quitting) log(`[web] doli me kod ${code}`);
+      reject(new Error(`Pjesa e faqeve u mbyll (kodi ${code}).`));
+    });
   });
-  await waitForPort(nextPort);
+  exited.catch(() => {});
+  await Promise.race([waitForPort(nextPort, 180000), exited]);
   nextReady = true;
 }
 
 const logs: string[] = [];
+const logFile = join(app.getPath("userData"), "tufa.log");
+try {
+  mkdirSync(dirname(logFile), { recursive: true });
+  writeFileSync(logFile, "");
+} catch {
+  /* pa regjistër në disk */
+}
 function log(m: string) {
-  logs.push(`${new Date().toISOString()} ${String(m).trimEnd()}`);
+  const line = `${new Date().toISOString()} ${String(m).trimEnd()}`;
+  logs.push(line);
   if (logs.length > 2000) logs.shift();
+  try {
+    appendFileSync(logFile, line + "\n");
+  } catch {
+    /* disk */
+  }
   if (!app.isPackaged) console.log(m);
 }
+log(`TUFA Business ${app.getVersion()} · ${process.platform} ${process.arch} · Electron ${process.versions.electron} · ${resources}`);
 
 function loadingPage(text: string) {
   return `data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html><html><body style="margin:0;display:grid;place-items:center;height:100vh;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f5f7;color:#1b1d23"><div style="text-align:center"><div style="font-size:22px;font-weight:700">TUFA Business</div><div style="margin-top:8px;color:#6b7080">${text}</div></div></body></html>`)}`;
@@ -211,7 +262,9 @@ app.whenReady().then(async () => {
     await dialog.showMessageBox({
       type: "error",
       message: busy ? "TUFA është hapur tashmë ose porti 47821 është i zënë." : "TUFA nuk u hap.",
-      detail: busy ? "Mbyllni dritaren tjetër të TUFA-s dhe provoni sërish." : String(err.message ?? err),
+      detail: busy
+        ? "Mbyllni dritaren tjetër të TUFA-s dhe provoni sërish."
+        : `${String(err.message ?? err)}\n\n${logs.filter((l) => /\[web\]|gabim|Error|dështoi/i.test(l)).slice(-12).join("\n")}\n\nRegjistri: ${logFile}`,
     });
     app.quit();
   }
