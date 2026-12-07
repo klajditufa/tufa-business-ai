@@ -109,7 +109,8 @@ export function setPreference<K extends keyof Preferences>(key: K, value: Prefer
 export function usePreference<K extends keyof Preferences>(
   key: K,
 ): [Preferences[K], (value: Preferences[K]) => void] {
-  const value = useSyncExternalStore(subscribePreferences, () => current[key]);
+  // Në server (dhe gjatë hydration) vlen vlera e paracaktuar; pastaj ajo e ruajtur në shfletues.
+  const value = useSyncExternalStore(subscribePreferences, () => current[key], () => DEFAULTS[key]);
   const set = useCallback(
     (next: Preferences[K]) => {
       setPreference(key, next);

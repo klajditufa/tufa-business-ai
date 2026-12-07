@@ -67,7 +67,7 @@ export default async function CompanyLayout({
           <main>{children}</main>
         </Stack>
         <Text size="xs" c="dimmed" mt={48}>
-          Hapësirë online · Faturat vijnë nga fiskalizimi (CIS) me certifikatën që mbetet te subjekti; deklaratat dhe listëpagesat nga
+          {process.env.NEXT_PUBLIC_TUFA_DESKTOP === "1" ? "Të dhënat në këtë kompjuter" : "Hapësirë online"} · Faturat vijnë nga fiskalizimi (CIS) me certifikatën që mbetet te subjekti; deklaratat dhe listëpagesat nga
           C@TS. Deklarimi dhe pagesa bëhen në portalin zyrtar.
         </Text>
       </Container>

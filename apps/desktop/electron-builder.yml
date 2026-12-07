@@ -1,0 +1,42 @@
+# Paketimi i TUFA Business (Mac + Windows). Të dhënat nuk paketohen: krijohen në kompjuterin e përdoruesit.
+appId: al.tufa.business
+productName: TUFA Business
+copyright: © TUFA Consult
+directories:
+  app: app
+  output: release
+  buildResources: resources
+asar: true
+asarUnpack:
+  - node_modules/@electric-sql/pglite/**
+extraResources:
+  - from: build/web
+    to: web
+  - from: build/sql
+    to: sql
+  - from: resources/icon.png
+    to: icon.png
+electronVersion: 45.6.1
+npmRebuild: false
+publish: null
+mac:
+  target:
+    - target: zip
+      arch: [arm64]
+  category: public.app-category.finance
+  icon: resources/icon.png
+  identity: null
+  artifactName: TUFA-Business-${version}-mac-arm64.${ext}
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: resources/icon.png
+  signAndEditExecutable: false
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: TUFA Business
+  artifactName: TUFA-Business-Setup-${version}.${ext}

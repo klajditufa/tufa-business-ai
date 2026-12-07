@@ -2,7 +2,7 @@
 
 import { Group, Radio, Text } from "@mantine/core";
 import { Checkbox } from "@/components/ui";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { createFirstCompanyAction } from "@/server/actions/onboarding";
 import type { ActionResult } from "@/server/actions/auth";
 import { Alert, Button, Card, Input, Label, Select } from "@/components/ui";
@@ -10,13 +10,16 @@ import { t } from "@/lib/i18n";
 
 export function OnboardingForm() {
   const [state, action, pending] = useActionState<ActionResult | null, FormData>(createFirstCompanyAction, null);
+  const [orgType, setOrgType] = useState<"single" | "studio">("single");
   const d = t();
   return (
     <form action={action} className="space-y-6">
       <Card className="space-y-4">
         <div>
           <Label>{d.onboarding.orgType}</Label>
-          <Radio.Group name="orgType" defaultValue="single">
+          {/* Radio.Card nuk ka input të formës: vlera dërgohet me fushën e fshehur. */}
+          <input type="hidden" name="orgType" value={orgType} />
+          <Radio.Group value={orgType} onChange={(v) => setOrgType(v === "studio" ? "studio" : "single")}>
             <div className="grid gap-2 sm:grid-cols-2">
               <Radio.Card value="single" radius="md" p="md">
                 <Group wrap="nowrap" gap="sm">

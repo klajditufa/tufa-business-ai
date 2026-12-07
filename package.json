@@ -9,6 +9,14 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "db:local": "scripts/db-local.sh",
-    "db:test": "scripts/db-local.sh"
+    "db:test": "scripts/db-local.sh",
+    "desktop:win": "pnpm --filter @tufa/desktop dist:win",
+    "desktop:mac": "pnpm --filter @tufa/desktop dist:mac"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron",
+      "esbuild"
+    ]
   }
 }

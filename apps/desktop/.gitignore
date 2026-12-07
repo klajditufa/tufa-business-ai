@@ -1,0 +1,4 @@
+app/
+build/
+release/
+src/electron/portal-scripts.generated.ts

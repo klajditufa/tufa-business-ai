@@ -35,6 +35,7 @@ export default async function PayrollPage({ params, searchParams }: { params: Pr
         title="Listëpagesa (E-SIG 025)"
         subtitle="Vlerat zyrtare nga C@TS. Importi shënon edhe deklarimin e muajit si “deklaruar” dhe shton detyrimet me afatin nga e-Filing."
       >
+        {process.env.NEXT_PUBLIC_TUFA_DESKTOP !== "1" && (
         <a
           href="/tufa-efiling.zip"
           download
@@ -43,6 +44,7 @@ export default async function PayrollPage({ params, searchParams }: { params: Pr
         >
           Shtesa e-Filing
         </a>
+        )}
         <Link href={`/app/${companyId}/tools/net-gross`} className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3 text-sm font-semibold hover:bg-muted">
           Neto / bruto
         </Link>

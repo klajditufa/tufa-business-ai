@@ -1,0 +1,30 @@
+{
+  "name": "@tufa/desktop",
+  "productName": "TUFA Business",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TUFA Business AI si program desktop: t\u00eb dh\u00ebnat n\u00eb k\u00ebt\u00eb kompjuter, pa server.",
+  "author": "TUFA Consult",
+  "main": "dist/main.js",
+  "scripts": {
+    "build:main": "node scripts/build-main.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "test": "vitest run",
+    "start": "pnpm build:main && electron .",
+    "dist:win": "pnpm build:web && pnpm build:main && node scripts/package-win.mjs",
+    "dist:mac": "pnpm build:web && pnpm build:main && node scripts/package-mac.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.2",
+    "@supabase/supabase-js": "^2.118.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.27.0",
+    "resedit": "2.0.3",
+    "typescript": "^5",
+    "vitest": "^5.0.5"
+  }
+}

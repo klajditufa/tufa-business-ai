@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
+import { resolve } from "node:path";
+
+/** TUFA_DESKTOP=1: ndërtimi për programin desktop (apps/desktop), si server i pavarur pa Vercel. */
+const desktop = process.env.TUFA_DESKTOP === "1";
 
 const nextConfig: NextConfig = {
+  ...(desktop ? { output: "standalone" as const, outputFileTracingRoot: resolve(__dirname, "../.."), images: { unoptimized: true } } : {}),
   // Faza 1: rendering dinamik klasik (cookies/sesion në çdo faqe të app-it).
   cacheComponents: false,
   turbopack: {

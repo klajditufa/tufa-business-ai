@@ -339,6 +339,9 @@ function PortalDraft({
   );
 }
 
+/** Programi desktop: portali hapet në dritaren e vet të programit, pa shtesë. */
+const DESKTOP = process.env.NEXT_PUBLIC_TUFA_DESKTOP === "1";
+
 export function FilingView({ extra }: { extra?: (snapshot: PortalSnapshot) => ReactNode } = {}) {
   const { t } = useI18n();
   const business = useBusiness();
@@ -500,28 +503,34 @@ export function FilingView({ extra }: { extra?: (snapshot: PortalSnapshot) => Re
                     <Accordion.Control>{t("filing.advancedConnection")}</Accordion.Control>
                     <Accordion.Panel>
                       <Stack gap="md">
+                        {DESKTOP ? (
+                          <Text size="sm">{t("filing.desktopHelp")}</Text>
+                        ) : (
+                          <>
                         <Text size="sm">{t("filing.tufaBrowserHelp")}</Text>
-                        <Group>
-                          <Button
-                            component="a"
-                            href="/tufa-efiling.zip"
-                            download
-                            variant="default"
-                            leftSection={<IconDownload size={16} />}
-                          >
-                            {t("filing.install")}
-                          </Button>
-                          {extension && (
-                            <Badge color={extension.current ? "teal" : "yellow"} variant="light">
-                              {extension.current
-                                ? t("filing.extensionReady", { version: extension.version })
-                                : t("filing.extensionOld", { have: extension.version, need: minExtension })}
-                            </Badge>
-                          )}
-                        </Group>
-                        <Text size="sm" c="dimmed">
-                          {t("filing.installHelp")}
-                        </Text>
+                          <Group>
+                            <Button
+                              component="a"
+                              href="/tufa-efiling.zip"
+                              download
+                              variant="default"
+                              leftSection={<IconDownload size={16} />}
+                            >
+                              {t("filing.install")}
+                            </Button>
+                            {extension && (
+                              <Badge color={extension.current ? "teal" : "yellow"} variant="light">
+                                {extension.current
+                                  ? t("filing.extensionReady", { version: extension.version })
+                                  : t("filing.extensionOld", { have: extension.version, need: minExtension })}
+                              </Badge>
+                            )}
+                          </Group>
+                          <Text size="sm" c="dimmed">
+                            {t("filing.installHelp")}
+                          </Text>
+                          </>
+                        )}
                         <Group>
                           <Button variant="subtle" disabled={working} onClick={() => void mutate("disconnect")}>
                             {t("filing.disconnect")}

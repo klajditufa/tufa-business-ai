@@ -33,6 +33,19 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
 
+  // Programi desktop: një përdorues lokal, hyrja bëhet vetë me fjalëkalimin që mban programi
+  // (TUFA_LOCAL_*, vendosur nga apps/desktop në nisje; nuk arrin kurrë në shfletues).
+  if (!user && process.env.NEXT_PUBLIC_TUFA_DESKTOP === "1" && process.env.TUFA_LOCAL_EMAIL && process.env.TUFA_LOCAL_PASSWORD) {
+    const { error } = await supabase.auth.signInWithPassword({ email: process.env.TUFA_LOCAL_EMAIL, password: process.env.TUFA_LOCAL_PASSWORD });
+    if (!error) {
+      const url = request.nextUrl.clone();
+      if (pathname === "/login" || pathname === "/register" || pathname === "/") url.pathname = "/app";
+      const redirect = NextResponse.redirect(url);
+      response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+      return redirect;
+    }
+  }
+
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
